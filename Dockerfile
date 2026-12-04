@@ -1,5 +1,7 @@
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends xz-utils \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/princetravels
 COPY princetravels-source.tar.xz.b64 /tmp/princetravels-source.tar.xz.b64
 COPY princetravels-source-part-*.b64 /tmp/source-parts/
