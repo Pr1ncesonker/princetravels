@@ -2,8 +2,10 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /opt/princetravels
 COPY princetravels-source.tar.xz.b64 /tmp/princetravels-source.tar.xz.b64
-RUN python -c "import base64,io,tarfile,pathlib; b=base64.b64decode(pathlib.Path('/tmp/princetravels-source.tar.xz.b64').read_bytes()); tarfile.open(fileobj=io.BytesIO(b), mode='r:xz').extractall('/opt/princetravels')" \
- && rm /tmp/princetravels-source.tar.xz.b64
+COPY princetravels-source-part-*.b64 /tmp/source-parts/
+RUN cat /tmp/princetravels-source.tar.xz.b64 /tmp/source-parts/princetravels-source-part-*.b64 | base64 -d > /tmp/princetravels-source.tar.xz \
+ && tar -xJf /tmp/princetravels-source.tar.xz -C /opt/princetravels \
+ && rm -rf /tmp/source-parts /tmp/princetravels-source.tar.xz /tmp/princetravels-source.tar.xz.b64
 WORKDIR /opt/princetravels/project
 RUN pip install --no-cache-dir -r requirements.txt \
  && python manage.py collectstatic --no-input
